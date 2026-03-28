@@ -1,8 +1,18 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Gerstner Programm";
+  src: url("/fonts/GerstnerProgramm-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  --background: #ffffff;
+  --background: #e89f90;
   --foreground: #171717;
+  --swiss-unit: 0.5rem;
+  --page-bg: #e89f90;
 }
 
 @theme inline {
@@ -10,17 +20,23 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-gerstner: "Gerstner Programm", ui-sans-serif, system-ui, sans-serif;
+  --font-sf-pro: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    "Helvetica Neue", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
     --foreground: #ededed;
   }
 }
 
 body {
-  background: var(--background);
+  background: var(--page-bg);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+[data-paper-shader] > canvas {
+  z-index: 0 !important;
 }
