@@ -6,7 +6,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import RotatingText from "@/components/RotatingText";
-import ShinyText from "@/components/ShinyText";
+import { WordMorph } from "@/components/WordMorph";
 
 const ORB_COLORS: [string, string] = ["#E89090", "#ffffff"];
 
@@ -31,6 +31,13 @@ const copySpring = { type: "spring", damping: 25, stiffness: 300 } as const;
 const SUBTITLE =
   "File a FOIA request with your voice in under a minute";
 const STATIC_HEADLINE = "Ask the Government";
+
+const CTA_WORDS = ["Talk to Compel", "Pause"] as const;
+
+const CTA_MORPH_SPRING = {
+  damping: copySpring.damping,
+  stiffness: copySpring.stiffness,
+} as const;
 
 function splitGraphemes(text: string): string[] {
   if (typeof Intl !== "undefined" && "Segmenter" in Intl) {
@@ -86,16 +93,6 @@ const copyShellVariants = {
       when: "afterChildren",
       duration: 0,
     },
-  },
-};
-
-const rotatingLineShellVariants = {
-  hidden: {},
-  show: {},
-  exit: {
-    y: "-120%",
-    opacity: 0,
-    transition: copySpring,
   },
 };
 
@@ -155,6 +152,8 @@ export function HeroVoiceOrb({
 }: HeroVoiceOrbProps) {
   const [session, setSession] = useState(false);
   const [orbAuto, setOrbAuto] = useState(false);
+  const [ctaHover, setCtaHover] = useState(false);
+  const [ctaFocus, setCtaFocus] = useState(false);
   const levelRef = useRef(0);
 
   useEffect(() => {
@@ -290,22 +289,17 @@ export function HeroVoiceOrb({
                   style={HERO_WORD_GAP}
                   aria-hidden
                 />
-                <motion.span
-                  variants={rotatingLineShellVariants}
-                  initial="hidden"
-                  animate="show"
-                  exit="exit"
-                  className="inline-flex w-full min-w-0 max-w-full justify-center align-baseline"
-                >
+                <span className="inline-flex w-full min-w-0 max-w-full justify-center align-baseline">
                   <RotatingText
                     texts={headlineRotating}
                     splitBy="characters"
                     rotationInterval={5200}
                     staggerDuration={CHAR_STAGGER}
                     staggerBaseDelay={rotatingStaggerBase}
+                    animatePresenceInitial
                     mainClassName="font-instrument-serif inline-flex min-w-0 max-w-full flex-wrap justify-center text-center text-[clamp(2.25rem,6.5vw,4.45rem)] font-normal italic leading-[0.95] tracking-[-0.04em] text-white [font-synthesis:none]"
                   />
-                </motion.span>
+                </span>
               </motion.h1>
             </motion.div>
           )}
@@ -315,18 +309,28 @@ export function HeroVoiceOrb({
       <button
         type="button"
         onClick={toggleSession}
-        className="group relative inline-block cursor-pointer border-none bg-transparent pb-0.5 text-[15px] font-medium leading-[1.125rem] text-white hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#E89090]"
+        onMouseEnter={() => setCtaHover(true)}
+        onMouseLeave={() => setCtaHover(false)}
+        onFocus={() => setCtaFocus(true)}
+        onBlur={() => setCtaFocus(false)}
+        aria-label={session ? CTA_WORDS[1] : CTA_WORDS[0]}
+        className="relative inline-block cursor-pointer border-none bg-transparent pb-0.5 text-[15px] font-medium leading-[1.125rem] text-white/[0.82] hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#E89090]"
       >
-        <ShinyText
-          text={session ? "Pause" : "Talk to Compel"}
-          color="rgba(255, 255, 255, 0.82)"
-          shineColor="#ffffff"
-          speed={2.2}
-          spread={118}
-          className="font-gerstner [font-synthesis:none]"
+        <WordMorph
+          words={CTA_WORDS}
+          activeIndex={session ? 1 : 0}
+          morphSpring={CTA_MORPH_SPRING}
+          className="font-gerstner [font-synthesis:none] text-[15px] font-medium leading-[1.125rem]"
         />
-        <span
-          className={`pointer-events-none absolute bottom-0 left-0 h-px w-full scale-x-0 bg-white transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 group-focus-visible:scale-x-100 ${ctaUnderlineFrom === "right" ? "origin-right" : "origin-left"}`}
+        <motion.span
+          className="pointer-events-none absolute bottom-0 left-0 block h-px w-full bg-white"
+          style={{
+            transformOrigin:
+              ctaUnderlineFrom === "right" ? "100% 50%" : "0% 50%",
+          }}
+          initial={false}
+          animate={{ scaleX: ctaHover || ctaFocus ? 1 : 0 }}
+          transition={copySpring}
           aria-hidden
         />
       </button>

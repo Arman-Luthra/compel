@@ -45,6 +45,7 @@ export type RotatingTextProps = Omit<HTMLMotionProps<"span">, "children"> & {
   splitLevelClassName?: string;
   elementLevelClassName?: string;
   staggerBaseDelay?: number;
+  presencePropagate?: boolean;
 };
 
 const defaultSpring: Transition = { type: "spring", damping: 25, stiffness: 300 };
@@ -77,6 +78,7 @@ const RotatingText = forwardRef<RotatingTextHandle, RotatingTextProps>(function 
     splitLevelClassName,
     elementLevelClassName,
     staggerBaseDelay = 0,
+    presencePropagate = true,
     ...rest
   },
   ref,
@@ -189,13 +191,16 @@ const RotatingText = forwardRef<RotatingTextHandle, RotatingTextProps>(function 
   }, [next, rotationInterval, auto]);
 
   return (
-    <motion.span className={cn("text-rotate", mainClassName)} layout transition={transition} {...rest}>
+    <motion.span className={cn("text-rotate", mainClassName)} transition={transition} {...rest}>
       <span className="text-rotate-sr-only">{texts[currentTextIndex]}</span>
-      <AnimatePresence mode={animatePresenceMode} initial={animatePresenceInitial}>
+      <AnimatePresence
+        mode={animatePresenceMode}
+        initial={animatePresenceInitial}
+        propagate={presencePropagate}
+      >
         <motion.span
           key={currentTextIndex}
           className={cn(splitBy === "lines" ? "text-rotate-lines" : "text-rotate")}
-          layout
           aria-hidden
         >
           {elements.map((wordObj, wordIndex, array) => {
